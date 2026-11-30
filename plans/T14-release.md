@@ -3,9 +3,9 @@ id: T14-release
 title: Public release on GitHub and GitHub Pages
 status: done
 depends_on: [T00, T01, T02, T03, T04, T05, T06, T07, T08, T09, T10, T11, T12, T13]
-owns: [LICENSE, THIRD-PARTY-NOTICES.md, CONTRIBUTING.md, .github/**, docs/screenshots/**, docs/user_prompt.md, plans/T14-release.md]
+owns: [LICENSE, THIRD-PARTY-NOTICES.md, CONTRIBUTING.md, .github/**, docs/screenshots/**, docs/user_prompt.md, docs/GOVERNANCE.md, .githooks/**, plans/T14-release.md]
 reads: [architecture.md, Agents.md, README.md, package.json, plans/**]
-updated: 2026-11-15
+updated: 2026-11-29
 ---
 
 # T14: release
@@ -37,7 +37,8 @@ Facts read before any change:
 
 ## 3. Scope
 
-Owned: the licence, notices, contributing file, the workflow, README screenshots, this plan.
+Owned: the licence, notices, contributing file, the workflow, README screenshots, this plan; and, since
+2026-11-29, the governance page and the git hooks.
 
 Changes outside `owns`, each through its owner:
 
@@ -155,6 +156,16 @@ set again, but publication itself cannot be undone: assume anything pushed has b
 - [x] 2026-11-15 The operator's starting prompt, at the operator's request: `docs/user_prompt.md`
   holds the first message of the session that began the project (2026-11-14), found in the session
   transcript. README links it (T12, same revision).
+- [x] 2026-11-29 Git governance, on the operator's instruction ("Go-ahead and make the changes to the four repos."). The operator ratified
+  a git governance baseline for every repository (`https://github.com/highsierralabs/Git_Governance`,
+  `BASELINE.md` version 1.0) and chose the repositories where a push publishes as the first to adopt
+  it. Added: `docs/GOVERNANCE.md`, this repository's settings; `.githooks/`, the baseline's hook kit
+  version 1.0, copied unchanged but for `governance.conf` (`publishes=true`, `adopted` set to
+  `5439907`). `owns` and the §12 row gain both paths; the Git section of `Agents.md` points at the
+  page and gives the command that switches the hooks on. Nothing in the app, its tests or the
+  workflow changed. Checks before the commit: `npm run plans:check` OK;
+  `npm run check` exit 0 with `32 passed (32)` and `395 passed (395)`; the public-safety scan of the
+  staged tree, 0 findings.
 
 ## 8. Surprises and discoveries
 
@@ -171,6 +182,12 @@ set again, but publication itself cannot be undone: assume anything pushed has b
   assets of the app: the build does not include them (R2 is about what the app loads).
 - 2026-11-15: `docs/user_prompt.md` is the message as typed, except the local path of the uploaded
   zip that opened it, left out because it names a user-home folder and the repository is public.
+- 2026-11-29: The git governance baseline binds this repository, at the operator's word. No id scheme
+  is enforced, since `Agents.md` asks only for a plain message. The operator kept the subject limit at
+  72 characters; 26 of the 42 earlier subjects are longer and stay as they are, because history is not
+  rewritten. From here on, detail that does not fit the subject goes in the body.
+- 2026-11-29: The hooks are a copy in the repository, not a download or a submodule. A hook that
+  fetches code when it runs is a way in, and a clone should work offline.
 
 ## 10. Contract change requests
 
@@ -188,3 +205,9 @@ which are left off as they are on a default repository.
 
 From here on a push to `main` is a publication. The commit that records this section is itself
 pushed, which redeploys the same site.
+
+2026-11-29, git governance: the repository follows the operator's baseline, with its settings in
+`docs/GOVERNANCE.md` and its hooks in `.githooks/`. Not verified: the `pre-push` hook on a real push
+from this repository (it was run by hand against the adoption commit, and its refusals were exercised
+in throwaway repositories by the kit's self-test, 33 cases); and the hooks in any other clone, where
+`core.hooksPath` has to be set again.

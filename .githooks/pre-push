@@ -1,0 +1,47 @@
+#!/bin/sh
+# git-governance kit 1.0: pre-push hook (baseline rules 8, 9 and 12).
+# Refuses a non-fast-forward, a ref deletion, a moved tag and a lightweight tag.
+# Where governance.conf says publishes=true, scans the pushed tree first.
+# Validates only; never stages, writes or commits.
+
+here=$(cd "$(dirname "$0")" && pwd)
+conf="$here/governance.conf"
+publishes=$(sed -n 's/^publishes=//p' "$conf" 2>/dev/null | tr -d '\r' | sed -n 1p)
+
+rc=0
+while read -r lref lsha rref rsha; do
+  case "$lsha" in
+    *[!0]*) ;;
+    *)
+      echo "pre-push REJECT: deleting $rref (rule 8: a pushed ref is never deleted)" >&2
+      rc=1
+      continue ;;
+  esac
+  case "$rref" in
+    refs/tags/*)
+      case "$rsha" in
+        *[!0]*)
+          echo "pre-push REJECT: $rref already exists on the remote (rule 9: a tag is never moved)" >&2
+          rc=1
+          continue ;;
+      esac
+      if [ "$(git cat-file -t "$lsha" 2>/dev/null)" != tag ]; then
+        echo "pre-push REJECT: $rref is a lightweight tag (rule 9: annotated tags only)" >&2
+        rc=1
+        continue
+      fi ;;
+    *)
+      case "$rsha" in
+        *[!0]*)
+          if ! git merge-base --is-ancestor "$rsha" "$lsha" 2>/dev/null; then
+            echo "pre-push REJECT: $rref would not fast-forward (rule 8: pushed history is never rewritten)" >&2
+            rc=1
+            continue
+          fi ;;
+      esac ;;
+  esac
+  if [ "$publishes" = true ]; then
+    sh "$here/public-safety.sh" "$lsha" >&2 || rc=1
+  fi
+done
+exit $rc

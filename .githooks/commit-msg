@@ -1,0 +1,4 @@
+#!/bin/sh
+# git-governance kit 1.0: commit-msg hook (baseline rules 6 and 7).
+# Validates only; never stages or writes.
+sh "$(dirname "$0")/check-commit-msg.sh" "$1" >&2
