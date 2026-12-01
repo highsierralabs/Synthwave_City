@@ -1,9 +1,10 @@
 # Repository governance
 
-This repository follows the git governance baseline, version 1.0
+This repository follows the git governance baseline, version 1.1
 (https://github.com/highsierralabs/Git_Governance/blob/main/BASELINE.md). Its thirteen
-rules apply as written. This page records the settings it leaves open and what this
-repository adds. How to work on the city is in [Agents.md](../Agents.md).
+rules and its rules for parallel work apply as written. This page records the settings
+it leaves open and what this repository adds. How to work on the city is in
+[Agents.md](../Agents.md).
 
 | Setting | Value |
 |---|---|
@@ -18,6 +19,7 @@ repository adds. How to work on the city is in [Agents.md](../Agents.md).
 | Who pushes, and when | Only when the operator asks |
 | A push publishes | Yes. Every push to `main` rebuilds the city and redeploys it to GitHub Pages |
 | Gate-then-amend | Off |
+| Parallel work | Shared tree. Each plan's `owns` list is its set of paths (`Agents.md`) |
 
 ## Hooks
 

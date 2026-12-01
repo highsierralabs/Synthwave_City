@@ -5,7 +5,7 @@ status: done
 depends_on: [T00, T01, T02, T03, T04, T05, T06, T07, T08, T09, T10, T11, T12, T13]
 owns: [LICENSE, THIRD-PARTY-NOTICES.md, CONTRIBUTING.md, .github/**, docs/screenshots/**, docs/user_prompt.md, docs/GOVERNANCE.md, .githooks/**, plans/T14-release.md]
 reads: [architecture.md, Agents.md, README.md, package.json, plans/**]
-updated: 2026-11-29
+updated: 2026-12-01
 ---
 
 # T14: release
@@ -166,6 +166,14 @@ set again, but publication itself cannot be undone: assume anything pushed has b
   workflow changed. Checks before the commit: `npm run plans:check` OK;
   `npm run check` exit 0 with `32 passed (32)` and `395 passed (395)`; the public-safety scan of the
   staged tree, 0 findings.
+- [x] 2026-12-01 Baseline version 1.1, on the operator's instruction ("Ratified."). The operator
+  ratified version 1.1 of the git governance baseline, which adds rules for parallel work and four
+  settings. `docs/GOVERNANCE.md` names version 1.1 and gains one row, Parallel work: shared tree,
+  which is what `Agents.md` (Parallel tasks) already describes. The hooks are unchanged, at kit
+  version 1.0. Nothing in the app, its tests, the workflow or any `owns` list changed.
+  Checks: `npm run plans:check` OK; `npm run check` exit 0 with `32 passed (32)` and
+  `395 passed (395)`. The public-safety scan was not run: it reads a commit, and there is none yet.
+  Not committed.
 
 ## 8. Surprises and discoveries
 
@@ -188,6 +196,10 @@ set again, but publication itself cannot be undone: assume anything pushed has b
   rewritten. From here on, detail that does not fit the subject goes in the body.
 - 2026-11-29: The hooks are a copy in the repository, not a download or a submodule. A hook that
   fetches code when it runs is a way in, and a clone should work offline.
+- 2026-12-01: Parallel work stays in the shared tree. Version 1.1 of the baseline offers task
+  branches in linked worktrees as a second mode; this repository keeps the default, with tasks kept
+  apart by disjoint `owns` lists (`Agents.md`, Parallel tasks). Nobody has checked that Vite, Vitest
+  and ESLint stay out of a nested `.worktrees/` folder, or how a worktree would get `node_modules/`.
 
 ## 10. Contract change requests
 
@@ -211,3 +223,6 @@ pushed, which redeploys the same site.
 from this repository (it was run by hand against the adoption commit, and its refusals were exercised
 in throwaway repositories by the kit's self-test, 33 cases); and the hooks in any other clone, where
 `core.hooksPath` has to be set again.
+
+2026-12-01, baseline version 1.1: the repository follows version 1.1 of the baseline, which adds
+rules for parallel work. Its mode is the shared tree, as before, and `docs/GOVERNANCE.md` says so.
