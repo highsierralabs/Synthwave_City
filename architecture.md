@@ -67,7 +67,7 @@ Language: **TypeScript 6** (strict), shaders in **GLSL ES 3.00**. Runs in the br
 | Build and dev server | **Vite** | 8.3.5 | Fast dev server, static build |
 | Unit tests | **Vitest** | 5.1.0 | Pure logic: city plan, lanes, wrap maths, collision, tour |
 | Browser checks | **Playwright** (library, not the test runner) | 1.64.1 | Screenshots and a smoke run in real Chromium on the GPU |
-| Lint | **ESLint** + typescript-eslint | 10.14.0 / 8.72.1 | Style and module boundaries |
+| Lint | **ESLint** + typescript-eslint | 10.16.0 / 8.74.0 | Style and module boundaries |
 
 Runtime dependencies are exactly two: `three` and `postprocessing`. Versions are pinned exactly and are
 the set already proven together on this machine [MV].

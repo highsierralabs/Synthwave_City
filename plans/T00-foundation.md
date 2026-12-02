@@ -5,7 +5,7 @@ status: done
 depends_on: []
 owns: [package.json, package-lock.json, tsconfig.json, tsconfig.node.json, vite.config.ts, vitest.config.ts, eslint.config.js, .gitignore, .gitattributes, CLAUDE.md, src/contracts/**, src/core/**, src/engine/**, dev/**, scripts/**, tests/unit/contracts/**, tests/unit/core/**, tests/unit/engine/**, plans/README.md, plans/T00-foundation.md]
 reads: [architecture.md, Agents.md]
-updated: 2026-11-14
+updated: 2026-12-01
 ---
 
 # T00: foundation
@@ -117,6 +117,19 @@ Evidence:
     seam proof                    -> cam=6,90,3206 on the tile seam: buildings on both sides, no gap (viewed)
     negative control              -> an undefined identifier in the probe shader makes shot.mjs exit 1
 
+- [x] 2026-12-01 Toolchain advisories, on the operator's choice of option 1. Dependabot alert 1 named
+  `minimatch` 10.2.6 (GHSA-g3hv-75wg-m249, medium, denial of service through glob patterns), reached
+  through `eslint` and `typescript-eslint`, development scope. `package.json`: `eslint` 10.14.0 to
+  10.16.0 and `typescript-eslint` 8.72.1 to 8.74.0, still exact; both now depend on `minimatch` 11,
+  and the tree resolves 11.0.10 alone. `npm audit` then showed `cross-spawn` 7.0.6 under eslint
+  (GHSA-ghv9-86vm-4v8m, critical, command injection on Windows when spawning batch files, published
+  2026-12-01); `npm update cross-spawn` took the lockfile to 7.1.2, inside eslint's `^7.0.6`, with the
+  operator's agreement. `architecture.md` section 2's lint row names the new versions, for the operator.
+
+      npm ci                        -> added 140 packages, exit 0
+      npm audit                     -> found 0 vulnerabilities
+      npm run check                 -> typecheck clean, lint clean (--max-warnings 0), 395 tests passed
+
 ## 9. Surprises and discoveries
 
 - The first probe frame was speckled on every facade. Cause: a per-instance seed passed as an ordinary
@@ -134,6 +147,10 @@ Evidence:
   There are no pixel baselines to manage (D-09), so the runner would add configuration for nothing.
 - 2026-11-14: Shaders are TypeScript strings, not `.glsl` files, so `SC_COMMON` can be prepended with
   plain concatenation and no build plugin.
+- 2026-12-01: The lint pins move to `eslint` 10.16.0 and `typescript-eslint` 8.74.0 rather than an
+  `overrides` entry for `minimatch`. Both releases depend on the fixed `minimatch` themselves, so no
+  package runs against a version outside its own range; `npm audit fix --force` stays forbidden, since
+  in November its fix was a downgrade of eslint to 9.39.5 [MV].
 
 ## 11. Contract change requests
 
@@ -149,3 +166,7 @@ Done. Contracts are frozen from this commit; later changes go through section 11
 layers found by glob, the harness gives every task the same named views, and `shot.mjs` renders on the
 RTX 4070 SUPER through D3D11. Not verified here: `smoke.mjs` (it needs the shipped page from T12), and
 any browser other than the cached Chromium 1234.
+
+2026-12-01: the two lint pins moved to clear the toolchain's advisories; `npm audit` finds 0
+vulnerabilities. Neither package is in the shipped site. Not verified: whether GitHub closes the
+Dependabot alert, which happens on its own scan after a push.
