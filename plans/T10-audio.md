@@ -5,7 +5,7 @@ status: done
 depends_on: [T00]
 owns: [src/audio/**, tests/unit/audio/**, plans/T10-audio.md]
 reads: [architecture.md, Agents.md, src/contracts/**, src/core/**]
-updated: 2026-11-15
+updated: 2026-12-02
 ---
 
 # T10: audio
@@ -322,6 +322,12 @@ still passes 31 of 31 (its surface check now lists `setStation` and `station`).
 - H-T10-6: each station sounds like its genre and like a different station from the others, and
   the tuning noise is pleasant rather than harsh. Nobody has listened yet.
 
+**Human check for amendment IS.**
+
+- HC-IS1: on an iPhone with Safari 16.4 or later and the Ring/Silent switch on silent, the music
+  plays after the first click into the city, and music from another app pauses. Nobody here has an
+  iPhone; not done.
+
 ## 7. Idempotence and recovery
 
 No persistent state. `dispose()` closes the context. Every check is safe to re-run. The scratch
@@ -349,6 +355,20 @@ page in the middle of a render.
   `index.ts`; `tests/unit/audio/stations.test.ts` and two tests in `index.test.ts`. Scratch:
   `shots/T10/golden/`, `shots/T10/radio.{html,js,mjs}`, `shots/T10/radio_susp.mjs`; `harness.js`
   and `measure.mjs` take `--station`. Evidence A9 to A12.
+
+- [x] 2026-12-02 **Amendment IS (the iPhone's silent switch), on the operator's word, reopened and
+  closed, status `done`.** The same fix as Midnight Vector's T07 amendment IS, which followed a
+  player's report of no sound on an iPhone there; nobody has reported it here, but the cause is the
+  same: Safari's default Web Audio session is ambient, which the Ring/Silent switch mutes [W: WebKit
+  bug 237322; MDN AudioSession.type], and `player.ts` set none. `preferPlayback(navigator)` in
+  `player.ts` sets `navigator.audioSession.type = 'playback'` where it exists (Safari 16.4 and
+  later), in `create()`, inside the gesture, before `new AudioContext`; it never throws and does
+  nothing on Chromium and Firefox. New `tests/unit/audio/session.test.ts`, 4 tests: the setter over
+  auto, ambient and transient and none over playback; no navigator, no session and a refusing setter
+  are safe; `start()` sets playback before the constructor; a control with no session still
+  constructs. Negative control: with the call removed, the order test failed (`expected [ 'auto' ]
+  to deeply equal [ 'playback' ]`) and passed again restored. `tests/unit/audio` 72 passed. Not run
+  on any iPhone: HC-IS1.
 
 Nothing is left open in this plan. The human checks are the remaining work and are not this task's
 to close.
@@ -493,6 +513,10 @@ All dated 2026-11-14.
   play into a closed gate. Ten switches in 0.8 s peaked at 21 voices.
 - **Loudness evened by measurement, not by a loudness normaliser (2026-11-15).** Per-bus levels plus
   one whole-mix level per station; all five sit within about 1 dB of Sunset FM.
+- **IS-1: the playback audio session, set at `start()`, for every Safari player (2026-12-02).** The
+  operator's instruction, carrying over Midnight Vector's choice. The city then sounds with an
+  iPhone on silent, as a video does, and pauses other apps' audio while it plays, where the ambient
+  default mixed with it. Set before the context is made, so the context starts in that session.
 
 ## 11. Contract change requests
 
@@ -543,3 +567,8 @@ any of it sounds (H-T10-6); any browser but headless Chromium on this machine, a
 cost of the FM and tape voices on a slow device (Velvet and Plaza start about half as many voices
 as Sunset FM, but each FM note is two oscillators); long sessions with many switches beyond the
 ten-switch run.
+
+**Amendment IS outcome (2026-12-02).** `start()` asks Safari for the playback audio session before
+it makes the context, so the iPhone's silent switch no longer mutes the city. Proved on fakes only:
+the order and the no-op elsewhere. Not verified on any iPhone (HC-IS1), and whether Safari honours
+the setting made inside this gesture is from WebKit's documentation, not observed.
